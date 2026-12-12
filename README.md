@@ -1,74 +1,86 @@
-# Guía del Estudiante: EFT Registro Inmutable de Títulos Académicos
+# Registro Inmutable de Títulos Académicos
 
-**Asignatura:** Fundamentos de Blockchain (BCY0010)  
-**Evaluación:** Evaluación Final Transversal (EFT).  
-
-Este repositorio contiene la plantilla base de código (*boilerplate*) para los estudiantes de pregrado de la asignatura **Fundamentos de Blockchain (BCY0010)** en preparación para su **Evaluación Final Transversal (EFT)**.
+**Asignatura:** Fundamentos de Blockchain (BCY0010) — DUOC UC  
+**Evaluación:** Evaluación Final Transversal (EFT)
 
 ---
 
-## 🎯 Objetivo Pedagógico
+## Resumen de la evaluación
 
-El propósito de esta plantilla es **reducir al mínimo el esfuerzo de codificación sintáctica pura** en Solidity. Esto evita bloqueos técnicos innecesarios en el laboratorio, permitiendo que los estudiantes concentren su atención en:
-1.  La conceptualización del diseño de la base de datos distribuida.
-2.  El cumplimiento del marco normativo y legal vigente en Chile.
-3.  El debate ético de la inmutabilidad y la privacidad de datos.
+Proyecto EFT que resuelve la **verificación pública de títulos académicos** con un smart contract en Ethereum (EVM) y una DApp React + MetaMask.
 
----
+| Aspecto | Qué se entregó |
+|---|---|
+| **Problema** | Verificar un título hoy es lento, falsificable y poco trazable (oficios / PDF sin vigencia pública). |
+| **Solución** | Registro on-chain (folio + hash Keccak-256 + flag `activo`) + datos del diploma off-chain + firma de la institución con wallet. |
+| **Contrato** | `AcademicCertificates.sol`: emitir / invalidar (solo owner) y verificar (público). OpenZeppelin `Ownable` + `ReentrancyGuard`. 5 validaciones + **11 tests** Hardhat. |
+| **DApp** | React + ethers.js: roles Institución, Egresado y Verificador (consulta sin wallet ni gas). |
+| **Arquitectura** | Sin token fungible ni DAO; sin oráculos (el emisor firma el hecho). Multisig y SBT como fase 2. |
+| **Normativa** | Ley N° 19.628 (hash / off-chain vs. derecho al olvido) y Ley N° 21.542 (custodia multisig si escala a infraestructura crítica). |
+| **Defensa** | Presentación NABC ~5 min + informe técnico §1.1–1.7. |
 
-## 📂 Estructura del Proyecto
+**Flujo demostrado:** la institución emite → cualquiera verifica → solo el owner revoca (revocación lógica; el historial queda en eventos).
 
-*   **[`src/`](./src/):** Smart Contract en Solidity (`AcademicCertificates.sol`) con las 5 validaciones de la EFT implementadas (wallet no nula, sin duplicados, hash no vacío, revocación y verificación con control de estado).
-*   **[`frontend/`](./frontend/):** DApp en React + ethers.js + MetaMask con los tres roles (Institución, Egresado, Verificador). Ver [`frontend/README.md`](./frontend/README.md) para correr la demo local.
-*   **[`docs/`](./docs/):** Guía de apoyo (`GUIA_EFT_ESTUDIANTE.md`) y la **arquitectura propuesta** en [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md): registro on-chain + datos off-chain, soulbound como fase 2, multisig en vez de DAO y sin oráculos (con justificación).
-*   **[`infra/`](./infra/):** Contiene la guía de despliegue paso a paso para Remix IDE ([`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md)).
+### Entregables en el repo
 
----
+| Entregable | Ubicación |
+|---|---|
+| Smart contract + tests | [`src/`](./src/), [`test/`](./test/) |
+| Frontend DApp | [`frontend/`](./frontend/) |
+| Arquitectura | [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md) |
+| Informe DOCX | [`docs/Informe_EFT_Registro_Titulos_Academicos.docx`](./docs/Informe_EFT_Registro_Titulos_Academicos.docx) |
+| Presentación NABC + guion | [`docs/Presentacion_EFT_NABC_5min.pptx`](./docs/Presentacion_EFT_NABC_5min.pptx), [`docs/GUION_PRESENTACION_5MIN.md`](./docs/GUION_PRESENTACION_5MIN.md) |
+| Evidencias de la demo | [`evidencias/`](./evidencias/) |
+| Guía Remix | [`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md) |
 
-## 💻 Requerimientos del Sistema y Desarrollo Local
-
-Para compilar, ejecutar pruebas y simular el despliegue de este proyecto de manera local, asegúrate de contar con los siguientes requerimientos e instrucciones:
-
-### ⚙️ Requisitos de Instalación
-*   **Node.js**: Versión `18.x` o superior (se recomienda LTS).
-*   **npm**: Gestor de paquetes integrado con Node.js.
-
-### 🚀 Instrucciones de Pruebas Locales
-1.  **Instalar Dependencias**: Instala las dependencias del proyecto (incluyendo Hardhat y OpenZeppelin) ejecutando en la raíz del proyecto:
-    ```bash
-    npm install
-    ```
-2.  **Compilar Contratos**: Compila el código Solidity del Smart Contract con:
-    ```bash
-    npm run compile
-    ```
-3.  **Ejecutar Pruebas Unitarias**: Corre la suite de pruebas automatizadas sobre el contrato utilizando:
-    ```bash
-    npm test
-    ```
+Ponderación EFT (según pauta del curso): **encargo grupal 20 %** · **defensa individual 80 %**.
 
 ---
 
-## 🛠️ Cómo Utilizar este Repositorio
+## Estructura del proyecto
 
-### Paso 1: Contrato (completado) y Frontend
-1.  El contrato [`src/AcademicCertificates.sol`](./src/AcademicCertificates.sol) ya trae resueltas las **5 validaciones** de la EFT; verifica con `npm run compile && npm test` (11 tests).
-2.  Levanta la DApp React siguiendo [`frontend/README.md`](./frontend/README.md): nodo Hardhat local, despliegue y `npm run dev` en `frontend/`.
-
-### Paso 2: Despliegue en Remix
-El contrato utiliza las librerías estándares de **OpenZeppelin Contracts** (`Ownable` y `ReentrancyGuard`) mediante resoluciones automáticas nativas en Remix IDE. Para más detalles, consulta la guía en [`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md).
-*   **Compilador:** Solidity `0.8.20` o superior.
-*   **Red de Pruebas:** Remix VM (Cancun o Shanghai) para simulación local, o Sepolia Testnet mediante MetaMask.
-
-### Paso 3: Preparación de la Defensa (80% de la nota)
-Estudia las secciones de la guía dedicadas a las normativas chilenas:
-*   **Ley N° 19.628** (Protección de la Vida Privada / Derecho al Olvido vs. Inmutabilidad).
-*   **Ley N° 21.542** (Infraestructura Crítica de Información aplicada a Blockchain).
-*   **Impacto Ético** del fraude académico y la inmutabilidad de los registros públicos.
+* **[`src/`](./src/):** contrato Solidity con las 5 validaciones (wallet no nula, sin duplicados, hash no vacío, revocación y verificación con control de estado).
+* **[`frontend/`](./frontend/):** DApp React + ethers.js + MetaMask.
+* **[`docs/`](./docs/):** arquitectura, informe, presentación y guías.
+* **[`evidencias/`](./evidencias/):** capturas de despliegue, emisión, verificación, revocación, tests y actividad.
+* **[`infra/`](./infra/):** despliegue paso a paso en Remix IDE.
+* **[`test/`](./test/):** pruebas unitarias Hardhat (11 passing).
 
 ---
 
-## 🔗 Enlaces de Interés
-*   **Remix IDE:** [https://remix.ethereum.org/](https://remix.ethereum.org/)
-*   **Documentación de OpenZeppelin:** [https://docs.openzeppelin.com/](https://docs.openzeppelin.com/)
-*   **Biblioteca del Congreso Nacional (BCN) - Ley 19.628:** [https://www.bcn.cl/leychile/navegar?idNorma=141505](https://www.bcn.cl/leychile/navegar?idNorma=141505)
+## Cómo correr la demo local
+
+**Requisitos:** Node.js 18+ (LTS recomendado).
+
+```bash
+# Terminal 1 — nodo
+npm install
+npx hardhat node
+
+# Terminal 2 — despliegue (copia la dirección del contrato)
+npx hardhat run deploy.js --network localhost
+
+# Terminal 3 — frontend
+cd frontend && npm install && npm run dev
+```
+
+Abre http://localhost:5173, pega la dirección del contrato y conecta MetaMask a **Hardhat Localhost** (`127.0.0.1:8545`, chainId `31337`).
+
+```bash
+npm run compile   # compilar contrato
+npm test          # 11 pruebas unitarias
+```
+
+Detalle del front: [`frontend/README.md`](./frontend/README.md). Paso a paso de la demo: [`docs/PASO_A_PASO_DEMO.md`](./docs/PASO_A_PASO_DEMO.md).
+
+### Despliegue alternativo (Remix)
+
+Compilador Solidity `0.8.20+`, OpenZeppelin vía imports npm en Remix. Guía: [`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md).
+
+---
+
+## Enlaces
+
+* [Remix IDE](https://remix.ethereum.org/)
+* [OpenZeppelin Contracts](https://docs.openzeppelin.com/)
+* [Ley N° 19.628 (BCN)](https://www.bcn.cl/leychile/navegar?idNorma=141505)
