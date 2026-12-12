@@ -28,9 +28,6 @@ Proyecto EFT que resuelve la **verificación pública de títulos académicos** 
 | Smart contract + tests | [`src/`](./src/), [`test/`](./test/) |
 | Frontend DApp | [`frontend/`](./frontend/) |
 | Arquitectura | [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md) |
-| Informe DOCX | [`docs/Informe_EFT_Registro_Titulos_Academicos.docx`](./docs/Informe_EFT_Registro_Titulos_Academicos.docx) |
-| Presentación NABC + guion | [`docs/Presentacion_EFT_NABC_5min.pptx`](./docs/Presentacion_EFT_NABC_5min.pptx), [`docs/GUION_PRESENTACION_5MIN.md`](./docs/GUION_PRESENTACION_5MIN.md) |
-| Evidencias de la demo | [`evidencias/`](./evidencias/) |
 | Guía Remix | [`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md) |
 
 Ponderación EFT (según pauta del curso): **encargo grupal 20 %** · **defensa individual 80 %**.
