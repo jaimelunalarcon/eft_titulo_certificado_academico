@@ -202,35 +202,27 @@ export default function App() {
     }
     const c = readContract();
     if (!c) return setStatus({ type: "err", msg: "Configura primero la dirección del contrato." });
-    setBusy(true); if (!mine) { setVerifyResult(null); setVerifyError(null); } else setMyError(null);
+    setBusy(true);
+    if (!mine) { setVerifyResult(null); setVerifyError(null); }
+    else { setMyCert(null); setMyError(null); }
     try {
       const [idCertificado, nombreGraduado, hashContenido, activo] = await c.verificarCertificado(wallet);
       const cert = { idCertificado: idCertificado.toString(), nombreGraduado, hashContenido, activo };
       if (mine) setMyCert(cert); else setVerifyResult(cert);
       setStatus({ type: "ok", msg: `Certificado vigente para ${short(wallet)}.` });
     } catch (e) {
-      if (mine) {
-        setMyCert(null); setMyError("Tu wallet no tiene un certificado vigente asociado en este contrato");
-      } else {
-        // verificarCertificado revierte igual para "revocado" y "nunca emitido",
-        // pero el mapping conserva el historial: lo leemos para distinguirlos
-        // y mostrar un resultado completo bajo el input, no solo un error.
-        try {
-          const raw = await c.certificados(wallet);
-          if (raw[0] !== 0n) {
-            setVerifyError({
-              type: "revoked",
-              cert: { idCertificado: raw[0].toString(), nombreGraduado: raw[1], hashContenido: raw[2], activo: false },
-            });
-          } else {
-            setVerifyError({ type: "inexistente" });
-          }
-        } catch {
-          setVerifyError({ type: "error", msg: friendlyError(e) });
-        }
+      // verificarCertificado revierte igual para "revocado" y "nunca emitido";
+      // el mapping conserva el historial y permite distinguirlos.
+      try {
+        const raw = await c.certificados(wallet);
+        const payload = raw[0] !== 0n
+          ? { type: "revoked", cert: { idCertificado: raw[0].toString(), nombreGraduado: raw[1], hashContenido: raw[2], activo: false } }
+          : { type: "inexistente" };
+        if (mine) setMyError(payload); else setVerifyError(payload);
+      } catch {
+        const payload = { type: "error", msg: friendlyError(e) };
+        if (mine) setMyError(payload); else setVerifyError(payload);
       }
-      // Sin alerta global: el resultado (revocado / inexistente / error)
-      // ya se muestra en el panel bajo el input.
     } finally { setBusy(false); }
   }
 
@@ -269,7 +261,7 @@ export default function App() {
         <div>
           <p className="eyebrow">EFT BCY0010 · Fundamentos de Blockchain</p>
           <h1>Registro Inmutable de Títulos Académicos</h1>
-          <p className="sub">DApp sobre <code>AcademicCertificates.sol</code>: la institución emite, cualquiera verifica, solo el owner revoca. Los datos del diploma viven off-chain; on-chain queda su huella Keccak-256.</p>
+          <p className="sub">DApp sobre <code>AcademicCertificates.sol</code>: emisión y verificación de diplomas</p>
         </div>
         <div className="walletbox">
           {account ? (
@@ -394,10 +386,26 @@ export default function App() {
               <p className="hint">Wallet conectada: <span className="mono">{account}</span></p>
               <button disabled={busy} onClick={() => onVerify(account, true)}>Consultar mi certificado</button>
               <CredentialCard cert={myCert} wallet={account} />
-              {myError && (
+              {myError?.type === "revoked" && (
+                <>
+                  <div className="invalid-result">
+                    <h3>⛔ Tu certificado está revocado</h3>
+                    <p>La institución invalidó tu título (folio #{myError.cert.idCertificado}, {myError.cert.nombreGraduado}).
+                      El registro histórico permanece en la cadena, pero <strong>ya no es válido</strong> para acreditarlo.</p>
+                  </div>
+                  <CredentialCard cert={myError.cert} wallet={account} />
+                </>
+              )}
+              {myError?.type === "inexistente" && (
                 <div className="invalid-result">
-                  <h3>⛔ Sin credencial vigente</h3>
-                  <p>{myError}. Si la institución te emitió un título, puede estar revocado o haberse emitido a otra wallet.</p>
+                  <h3>⛔ Sin certificado registrado</h3>
+                  <p>Esta wallet no tiene un título emitido en este contrato. Si te titularon, puede haberse registrado en otra wallet o en otro contrato/institución.</p>
+                </div>
+              )}
+              {myError?.type === "error" && (
+                <div className="invalid-result">
+                  <h3>⚠️ No se pudo consultar</h3>
+                  <p>{myError.msg}</p>
                 </div>
               )}
             </>
