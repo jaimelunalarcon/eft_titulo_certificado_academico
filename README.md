@@ -18,8 +18,9 @@ El propósito de esta plantilla es **reducir al mínimo el esfuerzo de codificac
 
 ## 📂 Estructura del Proyecto
 
-*   **[`src/`](./src/):** Contiene el código fuente del Smart Contract en Solidity (`AcademicCertificates.sol`) listo para compilar en Remix IDE con marcadores `TODO` estructurados para el andamiaje del estudiante.
-*   **[`docs/`](./docs/):** Guía de apoyo completa (`GUIA_EFT_ESTUDIANTE.md`) que incluye el diagrama de arquitectura, la pauta de evaluación asociada a cada indicador, y las soluciones a los retos del código.
+*   **[`src/`](./src/):** Smart Contract en Solidity (`AcademicCertificates.sol`) con las 5 validaciones de la EFT implementadas (wallet no nula, sin duplicados, hash no vacío, revocación y verificación con control de estado).
+*   **[`frontend/`](./frontend/):** DApp en React + ethers.js + MetaMask con los tres roles (Institución, Egresado, Verificador). Ver [`frontend/README.md`](./frontend/README.md) para correr la demo local.
+*   **[`docs/`](./docs/):** Guía de apoyo (`GUIA_EFT_ESTUDIANTE.md`) y la **arquitectura propuesta** en [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md): registro on-chain + datos off-chain, soulbound como fase 2, multisig en vez de DAO y sin oráculos (con justificación).
 *   **[`infra/`](./infra/):** Contiene la guía de despliegue paso a paso para Remix IDE ([`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md)).
 
 ---
@@ -50,9 +51,9 @@ Para compilar, ejecutar pruebas y simular el despliegue de este proyecto de mane
 
 ## 🛠️ Cómo Utilizar este Repositorio
 
-### Paso 1: Importar y Completar el Contrato
-1.  Copia el archivo [`src/AcademicCertificates.sol`](./src/AcademicCertificates.sol) en Remix IDE.
-2.  Resuelve los **5 TODOs** de programación utilizando las pistas indicadas en la guía detallada de estudiantes: [`docs/GUIA_EFT_ESTUDIANTE.md`](./docs/GUIA_EFT_ESTUDIANTE.md).
+### Paso 1: Contrato (completado) y Frontend
+1.  El contrato [`src/AcademicCertificates.sol`](./src/AcademicCertificates.sol) ya trae resueltas las **5 validaciones** de la EFT; verifica con `npm run compile && npm test` (11 tests).
+2.  Levanta la DApp React siguiendo [`frontend/README.md`](./frontend/README.md): nodo Hardhat local, despliegue y `npm run dev` en `frontend/`.
 
 ### Paso 2: Despliegue en Remix
 El contrato utiliza las librerías estándares de **OpenZeppelin Contracts** (`Ownable` y `ReentrancyGuard`) mediante resoluciones automáticas nativas en Remix IDE. Para más detalles, consulta la guía en [`infra/DeployRemixGuide.md`](./infra/DeployRemixGuide.md).

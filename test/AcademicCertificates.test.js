@@ -62,6 +62,53 @@ describe("Contrato: AcademicCertificates (Pruebas Unitarias)", function () {
     });
   });
 
+  describe("Validaciones de emision (TODOs 1-3)", function () {
+    const name = "Ana Soto";
+    let hash;
+    beforeEach(function () {
+      hash = ethers.keccak256(ethers.toUtf8Bytes("diploma-ana-soto-2026"));
+    });
+
+    it("TODO 1: revierte al emitir a la direccion cero", async function () {
+      await expect(
+        contract.connect(owner).emitirCertificado(ethers.ZeroAddress, 201, name, hash)
+      ).to.be.revertedWith("La wallet del estudiante no puede ser la direccion cero");
+    });
+
+    it("TODO 2: revierte al emitir un certificado duplicado a la misma wallet", async function () {
+      await contract.connect(owner).emitirCertificado(student.address, 202, name, hash);
+      await expect(
+        contract.connect(owner).emitirCertificado(student.address, 203, name, hash)
+      ).to.be.revertedWith("Esta wallet ya posee un certificado registrado");
+    });
+
+    it("TODO 3: revierte al emitir con hash vacio", async function () {
+      await expect(
+        contract.connect(owner).emitirCertificado(student.address, 204, name, ethers.ZeroHash)
+      ).to.be.revertedWith("El hash del contenido no puede estar vacio");
+    });
+  });
+
+  describe("Verificacion publica (TODO 5)", function () {
+    it("devuelve los datos de un certificado activo", async function () {
+      const hash = ethers.keccak256(ethers.toUtf8Bytes("diploma-luis-paz-2026"));
+      await contract.connect(owner).emitirCertificado(student.address, 301, "Luis Paz", hash);
+      const [id, nombre, hashGuardado, activo] = await contract
+        .connect(validator)
+        .verificarCertificado(student.address);
+      expect(id).to.equal(301);
+      expect(nombre).to.equal("Luis Paz");
+      expect(hashGuardado).to.equal(hash);
+      expect(activo).to.be.true;
+    });
+
+    it("TODO 5: revierte al verificar una wallet sin certificado", async function () {
+      await expect(
+        contract.connect(validator).verificarCertificado(student.address)
+      ).to.be.revertedWith("No existe un certificado activo para esta wallet");
+    });
+  });
+
   describe("Revocación e Inactivación", function () {
     let id = 103;
     let name = "Carlos Ruiz";
@@ -82,6 +129,23 @@ describe("Contrato: AcademicCertificates (Pruebas Unitarias)", function () {
       // El certificado debe seguir existiendo en el mapping pero con 'activo = false'
       const cert = await contract.certificados(student.address);
       expect(cert.activo).to.be.false;
+    });
+
+    it("TODO 4: revierte al invalidar dos veces o una wallet sin certificado", async function () {
+      await contract.connect(owner).invalidarCertificado(student.address);
+      await expect(
+        contract.connect(owner).invalidarCertificado(student.address)
+      ).to.be.revertedWith("El certificado no existe o ya esta inactivo");
+      await expect(
+        contract.connect(owner).invalidarCertificado(validator.address)
+      ).to.be.revertedWith("El certificado no existe o ya esta inactivo");
+    });
+
+    it("tras invalidar, verificarCertificado revierte", async function () {
+      await contract.connect(owner).invalidarCertificado(student.address);
+      await expect(
+        contract.connect(validator).verificarCertificado(student.address)
+      ).to.be.revertedWith("No existe un certificado activo para esta wallet");
     });
   });
 });

@@ -63,20 +63,17 @@ contract AcademicCertificates is Ownable, ReentrancyGuard {
         // --- SECCIÓN: COMPLETAR POR EL ALUMNO (TODOs de Validación y Seguridad) ---
         // =========================================================================
 
-        // 1. TODO: [IE5 - Uso de Wallets y Llaves]
-        // Escribe un requerimiento (require) para asegurar que la wallet del estudiante no sea la dirección nula.
-        // Pista: studentWallet no debe ser igual a address(0).
-        // [ESCRIBE_TU_CODIGO_AQUI]
+        // 1. [IE5 - Uso de Wallets y Llaves] La wallet destino no puede ser la direccion nula:
+        // emitir a address(0) dejaria la credencial sin propietario recuperable.
+        require(studentWallet != address(0), "La wallet del estudiante no puede ser la direccion cero");
 
-        // 2. TODO: [IE4 - Inmutabilidad y Libro Contable]
-        // Evitar duplicidades: Valida que la wallet del estudiante no posea ya un certificado previamente emitido.
-        // Pista: Verifica que certificados[studentWallet].idCertificado sea igual a 0.
-        // [ESCRIBE_TU_CODIGO_AQUI]
+        // 2. [IE4 - Inmutabilidad y Libro Contable] Una wallet = un unico certificado:
+        // idCertificado == 0 actua como centinela de "sin registro previo".
+        require(certificados[studentWallet].idCertificado == 0, "Esta wallet ya posee un certificado registrado");
 
-        // 3. TODO: [IE2 - Criptografía Aplicada]
-        // Valida que el hash del contenido no sea un hash vacío para asegurar la integridad de la prueba digital.
-        // Pista: hashContenido debe ser diferente de bytes32(0).
-        // [ESCRIBE_TU_CODIGO_AQUI]
+        // 3. [IE2 - Criptografia Aplicada] Sin huella criptografica no hay prueba de integridad
+        // del diploma off-chain, por lo que un hash vacio invalida la emision.
+        require(hashContenido != bytes32(0), "El hash del contenido no puede estar vacio");
 
 
         // =========================================================================
@@ -110,10 +107,9 @@ contract AcademicCertificates is Ownable, ReentrancyGuard {
         // --- SECCIÓN: COMPLETAR POR EL ALUMNO (TODOs de Control de Flujo) ---
         // =========================================================================
 
-        // 4. TODO: [IE4 - Inmutabilidad y Libro Contable]
-        // Valida que el certificado de la wallet provista exista actualmente y se encuentre activo.
-        // Pista: El atributo 'activo' del certificado asociado a studentWallet debe ser true.
-        // [ESCRIBE_TU_CODIGO_AQUI]
+        // 4. [IE4 - Inmutabilidad y Libro Contable] Solo se puede revocar una credencial
+        // existente y vigente; revocar dos veces o una inexistente es un error de flujo.
+        require(certificados[studentWallet].activo == true, "El certificado no existe o ya esta inactivo");
 
 
         // =========================================================================
@@ -151,10 +147,9 @@ contract AcademicCertificates is Ownable, ReentrancyGuard {
         // --- SECCIÓN: COMPLETAR POR EL ALUMNO (TODOs de Consulta Pública) ---
         // =========================================================================
 
-        // 5. TODO: [IE5 - Uso de Wallets y Llaves]
-        // Escribe una cláusula require para asegurar que el certificado consultado realmente exista.
-        // Pista: Valida que certificados[studentWallet].activo sea true. De lo contrario, retorna un error.
-        // [ESCRIBE_TU_CODIGO_AQUI]
+        // 5. [IE5 - Uso de Wallets y Llaves] La consulta publica revierte ante wallets sin
+        // credencial vigente, en vez de devolver un registro vacio ambiguo al verificador.
+        require(certificados[studentWallet].activo == true, "No existe un certificado activo para esta wallet");
 
 
         // =========================================================================
